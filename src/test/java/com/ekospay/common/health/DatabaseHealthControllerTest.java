@@ -6,12 +6,28 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ekospay.common.error.ApiExceptionHandler;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class DatabaseHealthControllerTest {
+
+    @Test
+    void returnsGenericProblemWhenDatabaseQueryFails() throws Exception {
+        JdbcClient jdbcClient = mock(JdbcClient.class);
+        when(jdbcClient.sql("select current_database()"))
+                .thenThrow(new IllegalStateException("Internal connection details"));
+
+        MockMvcBuilders.standaloneSetup(new DatabaseHealthController(jdbcClient))
+                .setControllerAdvice(new ApiExceptionHandler())
+                .build()
+                .perform(get("/api/v1/health/database"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.detail").value("An unexpected error occurred."));
+    }
 
     @Test
     void reportsUpAndReturnsTheConnectedDatabaseName() throws Exception {
