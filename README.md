@@ -30,7 +30,18 @@ npx neon@latest login
 npx neon@latest deploy
 ```
 
-The deploy command writes Neon-managed variables to the gitignored `.env.local` file. The application uses the pooled `DATABASE_URL` for normal query traffic. Future Flyway migrations must use `DATABASE_URL_UNPOOLED`.
+The deploy command writes Neon-managed variables to the gitignored `.env.local` file. The application uses the pooled `DATABASE_URL` for normal query traffic.
+
+## Database migrations
+
+Set `DATABASE_URL` and `DATABASE_URL_UNPOOLED` in `.env.local` to the pooled
+and direct connections for the same database. To apply pending migrations, run:
+
+```bash
+npm run db:migrate
+```
+
+Flyway runs separately from application startup.
 
 ## Build
 
