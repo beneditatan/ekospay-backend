@@ -44,8 +44,31 @@ npm run build
 npm start
 ```
 
+The start script reads `DATABASE_URL` from `.env.local`. Restart the API after
+changing that file.
+
 Verify the database connection:
 
 ```bash
 curl http://localhost:8080/api/v1/health/database
+```
+
+## End-to-end test
+
+Run this smoke test against a running API connected to your test database. Set
+the base URL and expected database name for that environment. The test sends a
+real HTTP request and checks for HTTP 200, status `UP`, and the expected database
+name. It needs no database credentials of its own. The regular Maven test suite
+skips it unless explicitly enabled.
+
+In IntelliJ, open **Run → Edit Configurations → Database Health E2E**. Set
+`EKOSPAY_TEST_BASE_URL` and `EKOSPAY_TEST_DATABASE_NAME` under **Environment
+variables** for your running test API, then run **Database Health E2E**.
+For machine-specific values, duplicate the configuration and turn off
+**Store as project file** for the copy.
+
+```bash
+EKOSPAY_TEST_BASE_URL=http://localhost:8080 \
+EKOSPAY_TEST_DATABASE_NAME=ekospay_test \
+mvn test -Dekospay.e2e=true -Dtest=DatabaseHealthE2ETest
 ```

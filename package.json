@@ -1,7 +1,7 @@
 {
   "scripts": {
     "build": "mvn -B verify",
-    "start": "neon-env run -- mvn spring-boot:run"
+    "start": "env -u DATABASE_URL node --env-file=.env.local -e 'const result = require(\"node:child_process\").spawnSync(\"mvn\", [\"spring-boot:run\"], { stdio: \"inherit\" }); if (result.error) throw result.error; process.exitCode = result.status ?? 1;'"
   },
   "dependencies": {
     "@neon/config": "^1.14.2",
