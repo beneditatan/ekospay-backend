@@ -23,11 +23,9 @@ erDiagram
         uuid owner_id FK
         text name
         text property_type "default BOARDING_HOUSE"
-        text street_address
+        text address
         text province
-        text city_or_regency
-        text district
-        text village_or_subdistrict
+        text city
         text postal_code
         text phone_number "optional"
         text time_zone "default Asia/Jakarta"
