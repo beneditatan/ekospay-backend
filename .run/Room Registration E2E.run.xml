@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Room Registration E2E" type="JUnit" factoryName="JUnit">
+    <module name="ekospay-api" />
+    <option name="MAIN_CLASS_NAME" value="com.ekospay.room.RoomRegistrationE2ETest" />
+    <option name="TEST_OBJECT" value="class" />
+    <option name="VM_PARAMETERS" value="-Dekospay.e2e=true" />
+    <envs>
+      <env name="EKOSPAY_TEST_BASE_URL" value="http://localhost:8080" />
+      <env name="EKOSPAY_TEST_DATABASE_NAME" value="ekospay-dev-db" />
+      <env name="EKOSPAY_TEST_PROPERTY_ID" value="" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
