@@ -2,6 +2,8 @@ package com.ekospay.common.error;
 
 import com.ekospay.owner.OwnerEmailAlreadyExistsException;
 import com.ekospay.property.OwnerNotFoundException;
+import com.ekospay.room.PropertyNotFoundException;
+import com.ekospay.room.RoomNumberAlreadyExistsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -39,6 +41,16 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(OwnerNotFoundException.class)
     ProblemDetail handleOwnerNotFound(OwnerNotFoundException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(PropertyNotFoundException.class)
+    ProblemDetail handlePropertyNotFound(PropertyNotFoundException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(RoomNumberAlreadyExistsException.class)
+    ProblemDetail handleDuplicateRoomNumber(RoomNumberAlreadyExistsException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 
     @ExceptionHandler(RuntimeException.class)
