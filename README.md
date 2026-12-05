@@ -14,6 +14,8 @@ The milestone targets local development with test data. Authentication, tenant m
 
 See the [functional requirements tracker](docs/initial-requirements.md) for the API behavior and implementation status.
 
+Try the [API demo](docs/demo.md) to register an owner, property, and room and see how duplicate room numbers are handled.
+
 ## Prerequisites
 
 - Java 21 or newer
