@@ -36,7 +36,7 @@ erDiagram
     ROOMS {
         uuid id PK
         uuid property_id FK
-        text label
+        text room_number
         text floor "optional"
         bigint base_monthly_rate "positive whole rupiah"
         text description "optional"
@@ -45,7 +45,7 @@ erDiagram
     }
 ```
 
-Both foreign keys are required. Room labels are unique per property. Whether label matching ignores case is still open. Store owner phone numbers in international format.
+Both foreign keys are required. Room numbers are unique per property. Whether room number matching ignores case is still open. Store owner phone numbers in international format.
 
 Derive onboarding status from saved records. An owner with no property has status `PROPERTY_REQUIRED`. An owner with properties but no rooms has status `ROOM_REQUIRED`. An owner with at least one room has status `COMPLETE`.
 
