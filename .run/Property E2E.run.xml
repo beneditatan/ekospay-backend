@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Property Registration E2E" type="JUnit" factoryName="JUnit">
+  <configuration default="false" name="Property E2E" type="JUnit" factoryName="JUnit">
     <module name="ekospay-api" />
-    <option name="MAIN_CLASS_NAME" value="com.ekospay.property.PropertyRegistrationE2ETest" />
+    <option name="MAIN_CLASS_NAME" value="com.ekospay.property.PropertyE2ETest" />
     <option name="TEST_OBJECT" value="class" />
     <option name="VM_PARAMETERS" value="-Dekospay.e2e=true" />
     <envs>

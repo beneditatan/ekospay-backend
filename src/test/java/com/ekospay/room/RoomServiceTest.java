@@ -20,14 +20,39 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
+import org.springframework.web.server.ResponseStatusException;
 
-class RoomRegistrationServiceTest {
+class RoomServiceTest {
     private final UUID propertyId = UUID.randomUUID();
     private final RoomRepository repository = mock(RoomRepository.class);
-    private final RoomRegistrationService service = new RoomRegistrationService(repository);
+    private final RoomService service = new RoomService(repository);
     private final RoomRegistrationRequest first = room("001");
     private final RoomRegistrationRequest second = room("002");
     private final RoomRegistrationRequest third = room("003");
+
+    @DisplayName("Returns an empty list for an existing property")
+    @Test
+    void returnsEmptyListForKnownProperty() {
+        when(repository.findByPropertyId(propertyId)).thenReturn(List.of());
+        when(repository.propertyExists(propertyId)).thenReturn(true);
+        assertThat(service.listByProperty(propertyId)).isEmpty();
+    }
+
+    @DisplayName("Reports an unknown property instead of an empty room list")
+    @Test
+    void reportsUnknownPropertyForList() {
+        when(repository.findByPropertyId(propertyId)).thenReturn(List.of());
+        assertThrows(PropertyNotFoundException.class, () -> service.listByProperty(propertyId));
+    }
+
+    @DisplayName("Reports 404 when no room matches the requested UUID")
+    @Test
+    void reportsUnknownRoom() {
+        var roomId = UUID.randomUUID();
+        when(repository.findById(roomId)).thenReturn(Optional.empty());
+        var failure = assertThrows(ResponseStatusException.class, () -> service.get(roomId));
+        assertThat(failure.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
 
     @DisplayName("Inserts each room with a unique ID and returns results in order")
     @Test

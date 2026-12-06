@@ -1,14 +1,21 @@
 package com.ekospay.owner;
 
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class OwnerRegistrationService {
+class OwnerService {
     private final OwnerRepository repository;
 
-    OwnerRegistrationService(OwnerRepository repository) {
+    OwnerService(OwnerRepository repository) {
         this.repository = repository;
+    }
+
+    OwnerProfile lookup(OwnerLookupRequest request) {
+        return repository.findByEmail(request.email())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Owner not found."));
     }
 
     OwnerProfile register(OwnerRegistrationRequest request) {

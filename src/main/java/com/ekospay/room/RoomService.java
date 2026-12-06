@@ -10,13 +10,27 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.ErrorResponseException;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class RoomRegistrationService {
+class RoomService {
     private final RoomRepository repository;
 
-    RoomRegistrationService(RoomRepository repository) {
+    RoomService(RoomRepository repository) {
         this.repository = repository;
+    }
+
+    List<RegisteredRoom> listByProperty(UUID propertyId) {
+        var rooms = repository.findByPropertyId(propertyId);
+        if (rooms.isEmpty() && !repository.propertyExists(propertyId)) {
+            throw new PropertyNotFoundException(propertyId);
+        }
+        return rooms;
+    }
+
+    RegisteredRoom get(UUID roomId) {
+        return repository.findById(roomId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Room not found."));
     }
 
     @Transactional

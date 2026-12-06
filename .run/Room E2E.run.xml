@@ -1,7 +1,7 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Room Registration E2E" type="JUnit" factoryName="JUnit">
+  <configuration default="false" name="Room E2E" type="JUnit" factoryName="JUnit">
     <module name="ekospay-api" />
-    <option name="MAIN_CLASS_NAME" value="com.ekospay.room.RoomRegistrationE2ETest" />
+    <option name="MAIN_CLASS_NAME" value="com.ekospay.room.RoomE2ETest" />
     <option name="TEST_OBJECT" value="class" />
     <option name="VM_PARAMETERS" value="-Dekospay.e2e=true" />
     <envs>

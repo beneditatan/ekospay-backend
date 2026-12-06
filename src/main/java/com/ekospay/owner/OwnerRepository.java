@@ -1,6 +1,7 @@
 package com.ekospay.owner;
 
 import java.sql.Types;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +11,17 @@ class OwnerRepository {
 
     OwnerRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
+    }
+
+    Optional<OwnerProfile> findByEmail(String email) {
+        return jdbcClient.sql("""
+                SELECT id, first_name, last_name, email, phone_number
+                FROM owners
+                WHERE LOWER(email) = LOWER(:email)
+                """)
+                .param("email", email)
+                .query(OwnerProfile.class)
+                .optional();
     }
 
     boolean insert(OwnerProfile owner) {

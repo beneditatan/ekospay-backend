@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 @EnabledIfSystemProperty(named = "ekospay.e2e", matches = "true")
-class RoomRegistrationE2ETest {
+class RoomE2ETest {
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10)).build();
@@ -36,7 +36,7 @@ class RoomRegistrationE2ETest {
         assertThat(health.statusCode()).isEqualTo(200);
         assertThat(JsonPath.parse(health.body()).<String>read("$.database"))
                 .as("Database targeted by the test API").isEqualTo(expectedDatabase);
-        endpoint = URI.create(base + "/api/v1/properties/" + testPropertyId() + "/rooms");
+        endpoint = URI.create(base + "/api/v1/rooms?propertyId=" + testPropertyId());
     }
 
     @AfterEach
@@ -78,7 +78,7 @@ class RoomRegistrationE2ETest {
     @DisplayName("Rejects unknown property")
     @Test
     void rejectsUnknownProperty() throws Exception {
-        URI unknownProperty = endpoint.resolve("../" + UUID.randomUUID() + "/rooms");
+        URI unknownProperty = endpoint.resolve(endpoint.getPath() + "?propertyId=" + UUID.randomUUID());
         assertThat(register(unknownProperty, newRoomNumber(), 1500000).statusCode()).isEqualTo(404);
     }
 
@@ -100,6 +100,28 @@ class RoomRegistrationE2ETest {
         assertThat(register(endpoint, candidate, 1500000).statusCode())
                 .as("The earlier room number is available after rollback")
                 .isEqualTo(201);
+    }
+
+    @DisplayName("Lists a newly created room under its property and retrieves it by UUID")
+    @Test
+    @EnabledIfSystemProperty(named = "ekospay.room-reads.e2e", matches = "true")
+    void retrievesCreatedRoom() throws Exception {
+        var created = register(endpoint, newRoomNumber(), 1500000);
+        assertThat(created.statusCode()).isEqualTo(201);
+        String id = JsonPath.parse(created.body()).read("$[0].id");
+
+        var list = get(endpoint);
+        assertThat(list.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(list.body()).<java.util.List<String>>read("$[*].id")).contains(id);
+
+        var detail = get(endpoint.resolve(endpoint.getPath() + "/" + id));
+        assertThat(detail.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(detail.body()).<String>read("$.id")).isEqualTo(id);
+    }
+
+    private HttpResponse<String> get(URI uri) throws Exception {
+        return client.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30)).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
     }
 
     private UUID testPropertyId() {

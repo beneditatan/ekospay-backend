@@ -9,17 +9,45 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
-class PropertyRegistrationServiceTest {
+class PropertyServiceTest {
     private final UUID ownerId = UUID.randomUUID();
     private final PropertyRegistrationRequest request =
             new PropertyRegistrationRequest("Melati", "Jl. Melati 12A", "West Java", "Depok", "16415", null);
     private final PropertyRepository repository = mock(PropertyRepository.class);
-    private final PropertyRegistrationService service = new PropertyRegistrationService(repository);
+    private final PropertyService service = new PropertyService(repository);
+
+    @DisplayName("Returns an empty property list for an existing owner")
+    @Test
+    void returnsEmptyListForKnownOwner() {
+        when(repository.findByOwnerId(ownerId)).thenReturn(List.of());
+        when(repository.ownerExists(ownerId)).thenReturn(true);
+        assertThat(service.listByOwner(ownerId)).isEmpty();
+    }
+
+    @DisplayName("Reports an unknown owner instead of returning an empty list")
+    @Test
+    void rejectsUnknownOwnerForList() {
+        when(repository.findByOwnerId(ownerId)).thenReturn(List.of());
+        when(repository.ownerExists(ownerId)).thenReturn(false);
+        assertThrows(OwnerNotFoundException.class, () -> service.listByOwner(ownerId));
+    }
+
+    @DisplayName("Reports 404 when no property matches the requested ID")
+    @Test
+    void rejectsUnknownProperty() {
+        var propertyId = UUID.randomUUID();
+        when(repository.findById(propertyId)).thenReturn(Optional.empty());
+        var failure = assertThrows(ResponseStatusException.class, () -> service.get(propertyId));
+        assertThat(failure.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
 
     @DisplayName("Generates an ID and returns the persisted property")
     @Test

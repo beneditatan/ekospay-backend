@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 @EnabledIfSystemProperty(named = "ekospay.e2e", matches = "true")
-class PropertyRegistrationE2ETest {
+class PropertyE2ETest {
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10)).build();
@@ -35,7 +35,7 @@ class PropertyRegistrationE2ETest {
         assertThat(health.statusCode()).isEqualTo(200);
         assertThat(JsonPath.parse(health.body()).<String>read("$.database"))
                 .as("Database targeted by the test API").isEqualTo(expectedDatabase);
-        endpoint = URI.create(base + "/api/v1/owners/" + testOwnerId() + "/properties");
+        endpoint = URI.create(base + "/api/v1/properties?ownerId=" + testOwnerId());
     }
 
     @AfterEach
@@ -72,8 +72,35 @@ class PropertyRegistrationE2ETest {
     @DisplayName("Rejects unknown owner")
     @Test
     void rejectsUnknownOwner() throws Exception {
-        URI unknownOwner = endpoint.resolve("../" + UUID.randomUUID() + "/properties");
+        URI unknownOwner = URI.create(endpoint.getScheme() + "://" + endpoint.getAuthority()
+                + endpoint.getPath() + "?ownerId=" + UUID.randomUUID());
         assertThat(register(unknownOwner, PROPERTY).statusCode()).isEqualTo(404);
+    }
+
+    @DisplayName("Lists newly created properties for the owner and retrieves one by ID")
+    @Test
+    @EnabledIfSystemProperty(named = "ekospay.property-reads.e2e", matches = "true")
+    void retrievesCreatedProperties() throws Exception {
+        var first = register(endpoint, PROPERTY);
+        var second = register(endpoint, PROPERTY);
+        assertThat(first.statusCode()).isEqualTo(201);
+        assertThat(second.statusCode()).isEqualTo(201);
+        String firstId = JsonPath.parse(first.body()).read("$.id");
+        String secondId = JsonPath.parse(second.body()).read("$.id");
+
+        var list = get(endpoint);
+        assertThat(list.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(list.body()).<java.util.List<String>>read("$[*].id"))
+                .contains(firstId, secondId);
+
+        var detail = get(URI.create(endpoint.toString().split("\\?", 2)[0] + "/" + firstId));
+        assertThat(detail.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(detail.body()).<String>read("$.id")).isEqualTo(firstId);
+    }
+
+    private HttpResponse<String> get(URI uri) throws Exception {
+        return client.send(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(30)).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
     }
 
     private UUID testOwnerId() {

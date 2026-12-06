@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 @EnabledIfSystemProperty(named = "ekospay.e2e", matches = "true")
-class OwnerRegistrationE2ETest {
+class OwnerE2ETest {
 
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10)).build();
@@ -63,6 +63,26 @@ class OwnerRegistrationE2ETest {
         var duplicate = register(email.toUpperCase(Locale.ROOT));
         assertThat(duplicate.statusCode()).isEqualTo(409);
         assertThat(JsonPath.parse(duplicate.body()).<Integer>read("$.status")).isEqualTo(409);
+    }
+
+    @DisplayName("Looks up a registered demo owner by email regardless of case")
+    @Test
+    @EnabledIfSystemProperty(named = "ekospay.owner-lookup.e2e", matches = "true")
+    void looksUpOwnerByEmail() throws Exception {
+        var created = register(email);
+        assertThat(created.statusCode()).isEqualTo(201);
+
+        var request = HttpRequest.newBuilder(URI.create(endpoint + "/lookup"))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""
+                        {"email":"%s"}
+                        """.formatted(email.toUpperCase(Locale.ROOT))))
+                .build();
+        var found = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(found.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(found.body()).<String>read("$.id"))
+                .isEqualTo(JsonPath.parse(created.body()).<String>read("$.id"));
     }
 
     private HttpResponse<String> register(String email) throws Exception {
