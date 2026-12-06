@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -16,6 +17,7 @@ class OwnerRegistrationServiceTest {
     private final OwnerRepository repository = mock(OwnerRepository.class);
     private final OwnerRegistrationService service = new OwnerRegistrationService(repository);
 
+    @DisplayName("Generates an ID and persists the normalized owner profile")
     @Test
     void generatesAnIdAndPersistsTheNormalizedProfile() {
         when(repository.insert(any())).thenReturn(true);
@@ -30,6 +32,7 @@ class OwnerRegistrationServiceTest {
         verify(repository).insert(owner);
     }
 
+    @DisplayName("Persists a missing or blank last name as null")
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = "   ")
@@ -42,6 +45,7 @@ class OwnerRegistrationServiceTest {
         verify(repository).insert(owner);
     }
 
+    @DisplayName("Reports an email conflict when no row was inserted")
     @Test
     void reportsAnEmailConflictWhenNoRowWasInserted() {
         when(repository.insert(any())).thenReturn(false);

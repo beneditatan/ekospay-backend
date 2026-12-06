@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -43,6 +44,7 @@ class RoomRegistrationE2ETest {
         client.close();
     }
 
+    @DisplayName("Registers vacant room for existing property")
     @Test
     void registersVacantRoomForExistingProperty() throws Exception {
         String number = newRoomNumber();
@@ -56,6 +58,7 @@ class RoomRegistrationE2ETest {
         assertThat(body.<String>read("$[0].status")).isEqualTo("VACANT");
     }
 
+    @DisplayName("Rejects duplicate room number")
     @Test
     void rejectsDuplicateRoomNumber() throws Exception {
         String number = newRoomNumber();
@@ -66,17 +69,20 @@ class RoomRegistrationE2ETest {
         assertThat(JsonPath.parse(duplicate.body()).<Integer>read("$.status")).isEqualTo(409);
     }
 
+    @DisplayName("Rejects an invalid monthly rate")
     @Test
     void rejectsInvalidRent() throws Exception {
         assertThat(register(endpoint, newRoomNumber(), 0).statusCode()).isEqualTo(400);
     }
 
+    @DisplayName("Rejects unknown property")
     @Test
     void rejectsUnknownProperty() throws Exception {
         URI unknownProperty = endpoint.resolve("../" + UUID.randomUUID() + "/rooms");
         assertThat(register(unknownProperty, newRoomNumber(), 1500000).statusCode()).isEqualTo(404);
     }
 
+    @DisplayName("Rolls back earlier inserts when a later room conflicts")
     @Test
     void rollsBackEarlierInsertWhenLaterRoomConflicts() throws Exception {
         String existing = newRoomNumber();

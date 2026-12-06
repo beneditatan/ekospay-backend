@@ -3,9 +3,11 @@ package com.ekospay.common.database;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class DatabaseConnectionSettingsTest {
+    @DisplayName("Parses a Neon PostgreSQL URL into JDBC connection settings")
     @Test
     void parsesNeonPostgresUrlForJdbc() {
         DatabaseConnectionSettings settings = DatabaseConnectionSettings.fromPostgresUrl(
@@ -19,6 +21,7 @@ class DatabaseConnectionSettingsTest {
         assertThat(settings.password()).isEqualTo("p@ss");
     }
 
+    @DisplayName("Rejects URLs without credentials")
     @Test
     void rejectsUrlsWithoutCredentials() {
         assertThatThrownBy(() -> DatabaseConnectionSettings.fromPostgresUrl(
