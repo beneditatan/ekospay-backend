@@ -1,6 +1,5 @@
 package com.ekospay.room;
 
-import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,14 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/properties/{propertyId}/rooms")
 class RoomController {
     private final RoomRegistrationService service;
+    private final RoomRegistrationValidator validator;
 
-    RoomController(RoomRegistrationService service) {
+    RoomController(RoomRegistrationService service, RoomRegistrationValidator validator) {
         this.service = service;
+        this.validator = validator;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    RegisteredRoom register(@PathVariable UUID propertyId, @Valid @RequestBody RoomRegistrationRequest request) {
-        return service.register(propertyId, request);
+    RoomRegistrationResponse register(@PathVariable UUID propertyId, @RequestBody RoomRegistrationPayload payload) {
+        return new RoomRegistrationResponse(service.registerAll(propertyId, validator.validate(payload)));
     }
 }

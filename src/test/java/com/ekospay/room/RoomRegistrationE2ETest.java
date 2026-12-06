@@ -49,11 +49,11 @@ class RoomRegistrationE2ETest {
         var response = register(endpoint, number, 1500000);
         assertThat(response.statusCode()).isEqualTo(201);
         var body = JsonPath.parse(response.body());
-        assertThat(UUID.fromString(body.read("$.id", String.class))).isNotNull();
-        assertThat(body.<String>read("$.propertyId")).isEqualTo(testPropertyId().toString());
-        assertThat(body.<String>read("$.roomNumber")).isEqualTo(number);
-        assertThat(body.<Integer>read("$.baseMonthlyRate")).isEqualTo(1500000);
-        assertThat(body.<String>read("$.status")).isEqualTo("VACANT");
+        assertThat(UUID.fromString(body.read("$[0].id", String.class))).isNotNull();
+        assertThat(body.<String>read("$[0].propertyId")).isEqualTo(testPropertyId().toString());
+        assertThat(body.<String>read("$[0].roomNumber")).isEqualTo(number);
+        assertThat(body.<Integer>read("$[0].baseMonthlyRate")).isEqualTo(1500000);
+        assertThat(body.<String>read("$[0].status")).isEqualTo("VACANT");
     }
 
     @Test
@@ -77,6 +77,25 @@ class RoomRegistrationE2ETest {
         assertThat(register(unknownProperty, newRoomNumber(), 1500000).statusCode()).isEqualTo(404);
     }
 
+    @Test
+    void rollsBackEarlierInsertWhenLaterRoomConflicts() throws Exception {
+        String existing = newRoomNumber();
+        String candidate = Integer.toString(100 + (Integer.parseInt(existing) - 100 + 1) % 900);
+        assertThat(register(endpoint, existing, 1500000).statusCode()).isEqualTo(201);
+
+        var response = post(endpoint, """
+                {"rooms":[{"roomNumber":"%s","baseMonthlyRate":1500000},
+                 {"roomNumber":"%s","baseMonthlyRate":1500000}]}
+                """.formatted(candidate, existing));
+        assertThat(response.statusCode()).isEqualTo(409);
+        var problem = JsonPath.parse(response.body());
+        assertThat(problem.<java.util.List<Integer>>read("$.errors[*].index")).containsExactly(1);
+
+        assertThat(register(endpoint, candidate, 1500000).statusCode())
+                .as("The earlier room number is available after rollback")
+                .isEqualTo(201);
+    }
+
     private UUID testPropertyId() {
         String propertyId = System.getenv("EKOSPAY_TEST_PROPERTY_ID");
         assertThat(propertyId).as("EKOSPAY_TEST_PROPERTY_ID").isNotBlank();
@@ -89,8 +108,12 @@ class RoomRegistrationE2ETest {
 
     private HttpResponse<String> register(URI uri, String roomNumber, long rate) throws Exception {
         String body = """
-                {"roomNumber":"%s","baseMonthlyRate":%d}
+                {"rooms":[{"roomNumber":"%s","baseMonthlyRate":%d}]}
                 """.formatted(roomNumber, rate);
+        return post(uri, body);
+    }
+
+    private HttpResponse<String> post(URI uri, String body) throws Exception {
         var request = HttpRequest.newBuilder(uri)
                 .timeout(Duration.ofSeconds(30))
                 .header("Content-Type", "application/json")

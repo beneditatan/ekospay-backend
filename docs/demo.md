@@ -44,10 +44,10 @@ Expect `201 Created`. The response includes the database defaults `BOARDING_HOUS
 PROPERTY_ID='paste-property-id-here'
 curl -sS -i "http://localhost:8080/api/v1/properties/${PROPERTY_ID}/rooms" \
   -H 'Content-Type: application/json' \
-  --data '{"roomNumber":"101","baseMonthlyRate":1500000}'
+  --data '{"rooms":[{"roomNumber":"101","baseMonthlyRate":1500000}]}'
 ```
 
-Expect `201 Created` and a room with status `VACANT`.
+Expect `201 Created` and an array containing one room with status `VACANT`.
 
 ## 4. Retry the same room number
 
