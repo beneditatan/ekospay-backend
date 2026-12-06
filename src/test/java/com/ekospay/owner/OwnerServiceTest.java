@@ -5,13 +5,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 class OwnerServiceTest {
     private final OwnerRepository repository = mock(OwnerRepository.class);
@@ -52,6 +57,25 @@ class OwnerServiceTest {
 
         assertThatThrownBy(() -> service.register(request(null)))
                 .isInstanceOf(OwnerEmailAlreadyExistsException.class);
+    }
+
+    @DisplayName("Returns the matching profile without writing to the repository")
+    @Test
+    void returnsMatchingOwner() {
+        var owner = new OwnerProfile(UUID.randomUUID(), "Demo", null, "owner@example.com", "+628123456789");
+        when(repository.findByEmail("OWNER@example.com")).thenReturn(Optional.of(owner));
+        assertThat(service.lookup(new OwnerLookupRequest("OWNER@example.com"))).isEqualTo(owner);
+        verify(repository).findByEmail("OWNER@example.com");
+        verifyNoMoreInteractions(repository);
+    }
+
+    @DisplayName("Reports not found when the email has no matching profile")
+    @Test
+    void reportsMissingOwner() {
+        when(repository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
+        assertThatThrownBy(() -> service.lookup(new OwnerLookupRequest("missing@example.com")))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        failure -> assertThat(failure.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     private OwnerRegistrationRequest request(String lastName) {

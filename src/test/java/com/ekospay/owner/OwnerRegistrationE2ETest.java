@@ -65,6 +65,26 @@ class OwnerRegistrationE2ETest {
         assertThat(JsonPath.parse(duplicate.body()).<Integer>read("$.status")).isEqualTo(409);
     }
 
+    @DisplayName("Looks up a registered demo owner by email regardless of case")
+    @Test
+    @EnabledIfSystemProperty(named = "ekospay.owner-lookup.e2e", matches = "true")
+    void looksUpOwnerByEmail() throws Exception {
+        var created = register(email);
+        assertThat(created.statusCode()).isEqualTo(201);
+
+        var request = HttpRequest.newBuilder(URI.create(endpoint + "/lookup"))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""
+                        {"email":"%s"}
+                        """.formatted(email.toUpperCase(Locale.ROOT))))
+                .build();
+        var found = client.send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(found.statusCode()).isEqualTo(200);
+        assertThat(JsonPath.parse(found.body()).<String>read("$.id"))
+                .isEqualTo(JsonPath.parse(created.body()).<String>read("$.id"));
+    }
+
     private HttpResponse<String> register(String email) throws Exception {
         String profile = """
                 {"firstName":"E2E Owner","email":"%s","phoneNumber":"+628123456789"}

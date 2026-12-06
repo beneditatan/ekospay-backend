@@ -27,6 +27,24 @@ curl -sS -i http://localhost:8080/api/v1/owners \
 
 Expect `201 Created`. Copy the response's `id` into the next command.
 
+### Optional: look up a demo owner
+
+On a local API with synthetic test data only, start the backend with
+`SPRING_PROFILES_ACTIVE=dev EKOSPAY_OWNER_LOOKUP_ENABLED=true npm start`.
+The endpoint is off by default and is not an authentication mechanism.
+
+```bash
+curl -sS -i http://localhost:8080/api/v1/owners/lookup \
+  -H 'Content-Type: application/json' \
+  --data '{"email":"owner@example.com"}'
+```
+
+Use the email of an existing demo owner. Expect `200 OK` with the owner
+profile, `400 Bad Request` for invalid input, or `404 Not Found` if absent.
+For live verification against a disposable test database, run
+`OwnerRegistrationE2ETest` as described in the README and add
+`-Dekospay.owner-lookup.e2e=true` with lookup enabled on the test API.
+
 ## 2. Register a property
 
 ```bash

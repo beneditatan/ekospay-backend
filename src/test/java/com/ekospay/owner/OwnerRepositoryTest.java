@@ -7,15 +7,39 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.sql.Types;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Answers;
 import org.mockito.ArgumentCaptor;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 class OwnerRepositoryTest {
+
+    @DisplayName("Binds the email for a case-insensitive lookup and returns the optional result")
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    @SuppressWarnings("unchecked")
+    void findsOwnerByEmail(boolean found) {
+        JdbcClient jdbc = mock(JdbcClient.class);
+        var statement = mock(JdbcClient.StatementSpec.class, Answers.RETURNS_SELF);
+        JdbcClient.MappedQuerySpec<OwnerProfile> query = mock(JdbcClient.MappedQuerySpec.class);
+        when(jdbc.sql(anyString())).thenReturn(statement);
+        when(statement.query(OwnerProfile.class)).thenReturn(query);
+        var owner = new OwnerProfile(UUID.randomUUID(), "Demo", null, "owner@example.com", "+628123456789");
+        var expected = found ? Optional.of(owner) : Optional.<OwnerProfile>empty();
+        when(query.optional()).thenReturn(expected);
+
+        assertThat(new OwnerRepository(jdbc).findByEmail("OWNER@example.com")).isEqualTo(expected);
+
+        var sql = ArgumentCaptor.forClass(String.class);
+        verify(jdbc).sql(sql.capture());
+        assertThat(sql.getValue()).contains("WHERE LOWER(email) = LOWER(:email)");
+        verify(statement).param("email", "OWNER@example.com");
+    }
 
     @DisplayName("Binds owner fields and reports whether a row was inserted")
     @ParameterizedTest
