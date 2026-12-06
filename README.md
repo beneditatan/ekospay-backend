@@ -88,7 +88,7 @@ mvn test -Dekospay.e2e=true -Dtest=DatabaseHealthE2ETest
 
 To test owner registration, apply the migrations to a disposable test database
 and run the API against it. Use the same command with
-`-Dtest=OwnerRegistrationE2ETest` and set the expected database name accordingly.
+`-Dtest=OwnerE2ETest` and set the expected database name accordingly.
 The happy-path test checks HTTP 201. The conflict test creates its own owner
 and checks that registering the same email with different capitalization
 returns HTTP 409. Each test creates one unique fixture that remains in the

@@ -42,7 +42,7 @@ curl -sS -i http://localhost:8080/api/v1/owners/lookup \
 Use the email of an existing demo owner. Expect `200 OK` with the owner
 profile, `400 Bad Request` for invalid input, or `404 Not Found` if absent.
 For live verification against a disposable test database, run
-`OwnerRegistrationE2ETest` as described in the README and add
+`OwnerE2ETest` as described in the README and add
 `-Dekospay.owner-lookup.e2e=true` with lookup enabled on the test API.
 
 ## 2. Register a property
@@ -60,7 +60,7 @@ With the `dev` or `test` Spring profile active, list the owner's properties
 with `GET /api/v1/properties?ownerId={ownerId}` or fetch one with
 `GET /api/v1/properties/{propertyId}`. These reads have no feature flag and
 must not be exposed publicly until authorization is implemented.
-For live E2E on a disposable test API, run `PropertyRegistrationE2ETest` with
+For live E2E on a disposable test API, run `PropertyE2ETest` with
 `-Dekospay.e2e=true -Dekospay.property-reads.e2e=true` and an existing test owner.
 
 ## 3. Add a room
@@ -78,7 +78,7 @@ With the `dev` or `test` Spring profile active, use
 `GET /api/v1/rooms?propertyId={propertyId}` to list rooms, or
 `GET /api/v1/rooms/{roomId}` to get one by its UUID. These reads have no feature
 flag and must not be exposed publicly until authorization is implemented.
-For live E2E against a disposable test API, run `RoomRegistrationE2ETest` with
+For live E2E against a disposable test API, run `RoomE2ETest` with
 `-Dekospay.e2e=true -Dekospay.room-reads.e2e=true` and an existing test property.
 
 ## 4. Retry the same room number
