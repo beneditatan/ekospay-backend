@@ -8,12 +8,14 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 @EnabledIfSystemProperty(named = "ekospay.e2e", matches = "true")
 class DatabaseHealthE2ETest {
 
+    @DisplayName("The API can query the expected test database")
     @Test
     void testApiCanQueryItsExpectedDatabase() throws Exception {
         String baseUrl = System.getenv("EKOSPAY_TEST_BASE_URL");

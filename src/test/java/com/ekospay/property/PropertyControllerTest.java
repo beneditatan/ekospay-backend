@@ -10,8 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ekospay.common.error.ApiExceptionHandler;
-import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -23,19 +23,20 @@ class PropertyControllerTest {
             {"name":"Melati","address":"Jl. Melati 12A","province":"West Java","city":"Depok","postalCode":"16415"}
             """;
     private final UUID ownerId = UUID.randomUUID();
-    private final PropertyRepository repository = mock(PropertyRepository.class);
+    private final PropertyRegistrationService service = mock(PropertyRegistrationService.class);
     private final MockMvc mvc = MockMvcBuilders
-            .standaloneSetup(new PropertyController(new PropertyRegistrationService(repository)))
+            .standaloneSetup(new PropertyController(service))
             .setControllerAdvice(new ApiExceptionHandler())
             .build();
 
+    @DisplayName("Creates property for an existing owner")
     @Test
     void createsPropertyForAnExistingOwner() throws Exception {
-        when(repository.insert(any(), eq(ownerId), any())).thenAnswer(invocation -> {
-            PropertyRegistrationRequest request = invocation.getArgument(2);
-            return Optional.of(new RegisteredProperty(invocation.getArgument(0), ownerId, request.name(),
+        when(service.register(eq(ownerId), any())).thenAnswer(invocation -> {
+            PropertyRegistrationRequest request = invocation.getArgument(1);
+            return new RegisteredProperty(UUID.randomUUID(), ownerId, request.name(),
                     request.address(), request.province(), request.city(), request.postalCode(),
-                    request.phoneNumber(), "BOARDING_HOUSE", "Asia/Jakarta", "IDR"));
+                    request.phoneNumber(), "BOARDING_HOUSE", "Asia/Jakarta", "IDR");
         });
 
         mvc.perform(request(PROFILE))
@@ -48,17 +49,19 @@ class PropertyControllerTest {
                 .andExpect(jsonPath("$.currency").value("IDR"));
     }
 
+    @DisplayName("Rejects missing address fields")
     @Test
     void rejectsMissingAddressFields() throws Exception {
         mvc.perform(request(PROFILE.replace("Depok", "")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("city"));
-        verifyNoInteractions(repository);
+        verifyNoInteractions(service);
     }
 
+    @DisplayName("Returns 404 for an unknown owner")
     @Test
     void returnsNotFoundForAnUnknownOwner() throws Exception {
-        when(repository.insert(any(), eq(ownerId), any())).thenReturn(Optional.empty());
+        when(service.register(eq(ownerId), any())).thenThrow(new OwnerNotFoundException(ownerId));
 
         mvc.perform(request(PROFILE))
                 .andExpect(status().isNotFound())

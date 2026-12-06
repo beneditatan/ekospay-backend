@@ -9,6 +9,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,7 @@ class PropertyRegistrationE2ETest {
             {"name":"E2E Melati","address":"Jl. Melati 12A","province":"West Java","city":"Depok","postalCode":"16415"}
             """;
 
+    @DisplayName("Registers property for existing owner")
     @Test
     void registersPropertyForExistingOwner() throws Exception {
         var response = register(endpoint, PROPERTY);
@@ -59,6 +61,7 @@ class PropertyRegistrationE2ETest {
         assertThat(body.<String>read("$.currency")).isEqualTo("IDR");
     }
 
+    @DisplayName("Rejects blank city")
     @Test
     void rejectsBlankCity() throws Exception {
         var response = register(endpoint, PROPERTY.replace("Depok", ""));
@@ -66,6 +69,7 @@ class PropertyRegistrationE2ETest {
         assertThat(JsonPath.parse(response.body()).<String>read("$.errors[0].field")).isEqualTo("city");
     }
 
+    @DisplayName("Rejects unknown owner")
     @Test
     void rejectsUnknownOwner() throws Exception {
         URI unknownOwner = endpoint.resolve("../" + UUID.randomUUID() + "/properties");

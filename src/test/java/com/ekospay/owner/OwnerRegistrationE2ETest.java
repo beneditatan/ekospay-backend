@@ -10,6 +10,7 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Locale;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,7 @@ class OwnerRegistrationE2ETest {
         client.close();
     }
 
+    @DisplayName("Creates owner with unique email")
     @Test
     void createsOwnerWithUniqueEmail() throws Exception {
         var created = register(email);
@@ -53,6 +55,7 @@ class OwnerRegistrationE2ETest {
         assertThat(body.<String>read("$.email")).isEqualTo(email);
     }
 
+    @DisplayName("Rejects duplicate emails that differ only in case")
     @Test
     void rejectsCaseInsensitiveDuplicateEmail() throws Exception {
         assertThat(register(email).statusCode()).isEqualTo(201);

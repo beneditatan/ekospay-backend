@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.ekospay.common.error.ApiExceptionHandler;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class DatabaseHealthControllerTest {
 
+    @DisplayName("Returns a generic error response when the database query fails")
     @Test
     void returnsGenericProblemWhenDatabaseQueryFails() throws Exception {
         JdbcClient jdbcClient = mock(JdbcClient.class);
@@ -29,6 +31,7 @@ class DatabaseHealthControllerTest {
                 .andExpect(jsonPath("$.detail").value("An unexpected error occurred."));
     }
 
+    @DisplayName("Reports UP and returns the connected database name")
     @Test
     void reportsUpAndReturnsTheConnectedDatabaseName() throws Exception {
         JdbcClient jdbcClient = mock(JdbcClient.class, Answers.RETURNS_DEEP_STUBS);

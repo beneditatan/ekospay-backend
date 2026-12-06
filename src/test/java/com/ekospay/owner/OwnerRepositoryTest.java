@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.sql.Types;
 import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Answers;
@@ -16,6 +17,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 class OwnerRepositoryTest {
 
+    @DisplayName("Binds owner fields and reports whether a row was inserted")
     @ParameterizedTest
     @CsvSource({"1, true", "0, false"})
     void bindsOwnerFieldsAndReportsWhetherARowWasInserted(int rowsUpdated, boolean inserted) {
