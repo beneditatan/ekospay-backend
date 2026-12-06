@@ -1,6 +1,7 @@
 package com.ekospay.room;
 
 import java.sql.Types;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -12,6 +13,27 @@ class RoomRepository {
 
     RoomRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
+    }
+
+    List<RegisteredRoom> findByPropertyId(UUID propertyId) {
+        return jdbcClient.sql("""
+                SELECT id, property_id, room_number, floor, base_monthly_rate, description, status
+                FROM rooms WHERE property_id = :propertyId
+                ORDER BY room_number, id
+                """)
+                .param("propertyId", propertyId)
+                .query(RegisteredRoom.class)
+                .list();
+    }
+
+    Optional<RegisteredRoom> findById(UUID roomId) {
+        return jdbcClient.sql("""
+                SELECT id, property_id, room_number, floor, base_monthly_rate, description, status
+                FROM rooms WHERE id = :roomId
+                """)
+                .param("roomId", roomId)
+                .query(RegisteredRoom.class)
+                .optional();
     }
 
     Optional<RegisteredRoom> insert(UUID id, UUID propertyId, RoomRegistrationRequest request) {

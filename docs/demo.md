@@ -67,12 +67,19 @@ For live E2E on a disposable test API, run `PropertyRegistrationE2ETest` with
 
 ```bash
 PROPERTY_ID='paste-property-id-here'
-curl -sS -i "http://localhost:8080/api/v1/properties/${PROPERTY_ID}/rooms" \
+curl -sS -i "http://localhost:8080/api/v1/rooms?propertyId=${PROPERTY_ID}" \
   -H 'Content-Type: application/json' \
   --data '{"rooms":[{"roomNumber":"101","baseMonthlyRate":1500000}]}'
 ```
 
 Expect `201 Created` and an array containing one room with status `VACANT`.
+
+With the `dev` or `test` Spring profile active, use
+`GET /api/v1/rooms?propertyId={propertyId}` to list rooms, or
+`GET /api/v1/rooms/{roomId}` to get one by its UUID. These reads have no feature
+flag and must not be exposed publicly until authorization is implemented.
+For live E2E against a disposable test API, run `RoomRegistrationE2ETest` with
+`-Dekospay.e2e=true -Dekospay.room-reads.e2e=true` and an existing test property.
 
 ## 4. Retry the same room number
 
