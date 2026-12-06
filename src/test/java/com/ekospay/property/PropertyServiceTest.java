@@ -14,12 +14,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-class PropertyRegistrationServiceTest {
+class PropertyServiceTest {
     private final UUID ownerId = UUID.randomUUID();
     private final PropertyRegistrationRequest request =
             new PropertyRegistrationRequest("Melati", "Jl. Melati 12A", "West Java", "Depok", "16415", null);
     private final PropertyRepository repository = mock(PropertyRepository.class);
-    private final PropertyRegistrationService service = new PropertyRegistrationService(repository);
+    private final PropertyService service = new PropertyService(repository);
 
     @DisplayName("Generates an ID and returns the persisted property")
     @Test

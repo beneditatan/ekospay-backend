@@ -13,9 +13,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class OwnerRegistrationServiceTest {
+class OwnerServiceTest {
     private final OwnerRepository repository = mock(OwnerRepository.class);
-    private final OwnerRegistrationService service = new OwnerRegistrationService(repository);
+    private final OwnerService service = new OwnerService(repository);
 
     @DisplayName("Generates an ID and persists the normalized owner profile")
     @Test

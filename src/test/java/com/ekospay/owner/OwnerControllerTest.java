@@ -21,7 +21,7 @@ class OwnerControllerTest {
             {"firstName":"Test","email":"owner@example.com","phoneNumber":"+628123456789"}
             """;
 
-    private final OwnerRegistrationService service = mock(OwnerRegistrationService.class);
+    private final OwnerService service = mock(OwnerService.class);
     private final MockMvc mvc = MockMvcBuilders
             .standaloneSetup(new OwnerController(service))
             .setControllerAdvice(new ApiExceptionHandler())

@@ -4,10 +4,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 @Service
-class OwnerRegistrationService {
+class OwnerService {
     private final OwnerRepository repository;
 
-    OwnerRegistrationService(OwnerRepository repository) {
+    OwnerService(OwnerRepository repository) {
         this.repository = repository;
     }
 

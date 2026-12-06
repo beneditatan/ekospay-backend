@@ -27,7 +27,7 @@ class RoomControllerTest {
     private final RoomRegistrationRequest first = new RoomRegistrationRequest("001", null, BigDecimal.TEN, null);
     private final RoomRegistrationRequest second = new RoomRegistrationRequest("002", null, BigDecimal.TEN, null);
     private final List<RoomRegistrationRequest> rooms = List.of(first, second);
-    private final RoomRegistrationService service = mock(RoomRegistrationService.class);
+    private final RoomService service = mock(RoomService.class);
     private final RoomRegistrationValidator validator = mock(RoomRegistrationValidator.class);
     private final MockMvc mvc = MockMvcBuilders
             .standaloneSetup(new RoomController(service, validator))

@@ -21,10 +21,10 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponseException;
 
-class RoomRegistrationServiceTest {
+class RoomServiceTest {
     private final UUID propertyId = UUID.randomUUID();
     private final RoomRepository repository = mock(RoomRepository.class);
-    private final RoomRegistrationService service = new RoomRegistrationService(repository);
+    private final RoomService service = new RoomService(repository);
     private final RoomRegistrationRequest first = room("001");
     private final RoomRegistrationRequest second = room("002");
     private final RoomRegistrationRequest third = room("003");

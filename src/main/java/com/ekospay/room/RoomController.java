@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/properties/{propertyId}/rooms")
 class RoomController {
-    private final RoomRegistrationService service;
+    private final RoomService service;
     private final RoomRegistrationValidator validator;
 
-    RoomController(RoomRegistrationService service, RoomRegistrationValidator validator) {
+    RoomController(RoomService service, RoomRegistrationValidator validator) {
         this.service = service;
         this.validator = validator;
     }

@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/owners/{ownerId}/properties")
 class PropertyController {
-    private final PropertyRegistrationService service;
+    private final PropertyService service;
 
-    PropertyController(PropertyRegistrationService service) {
+    PropertyController(PropertyService service) {
         this.service = service;
     }
 

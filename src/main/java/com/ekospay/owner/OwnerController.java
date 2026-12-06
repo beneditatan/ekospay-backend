@@ -11,15 +11,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/owners")
 class OwnerController {
-    private final OwnerRegistrationService registrationService;
+    private final OwnerService service;
 
-    OwnerController(OwnerRegistrationService registrationService) {
-        this.registrationService = registrationService;
+    OwnerController(OwnerService service) {
+        this.service = service;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     OwnerProfile register(@Valid @RequestBody OwnerRegistrationRequest request) {
-        return registrationService.register(request);
+        return service.register(request);
     }
 }

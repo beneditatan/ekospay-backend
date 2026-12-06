@@ -12,10 +12,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.ErrorResponseException;
 
 @Service
-class RoomRegistrationService {
+class RoomService {
     private final RoomRepository repository;
 
-    RoomRegistrationService(RoomRepository repository) {
+    RoomService(RoomRepository repository) {
         this.repository = repository;
     }
 

@@ -23,7 +23,7 @@ class PropertyControllerTest {
             {"name":"Melati","address":"Jl. Melati 12A","province":"West Java","city":"Depok","postalCode":"16415"}
             """;
     private final UUID ownerId = UUID.randomUUID();
-    private final PropertyRegistrationService service = mock(PropertyRegistrationService.class);
+    private final PropertyService service = mock(PropertyService.class);
     private final MockMvc mvc = MockMvcBuilders
             .standaloneSetup(new PropertyController(service))
             .setControllerAdvice(new ApiExceptionHandler())
