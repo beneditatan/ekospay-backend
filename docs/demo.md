@@ -49,12 +49,19 @@ For live verification against a disposable test database, run
 
 ```bash
 OWNER_ID='paste-owner-id-here'
-curl -sS -i "http://localhost:8080/api/v1/owners/${OWNER_ID}/properties" \
+curl -sS -i "http://localhost:8080/api/v1/properties?ownerId=${OWNER_ID}" \
   -H 'Content-Type: application/json' \
   --data '{"name":"Demo Melati","address":"Jl. Melati 12A","province":"West Java","city":"Depok","postalCode":"16415"}'
 ```
 
 Expect `201 Created`. The response includes the database defaults `BOARDING_HOUSE`, `Asia/Jakarta`, and `IDR`. Copy the property's `id` into the next command.
+
+With the `dev` or `test` Spring profile active, list the owner's properties
+with `GET /api/v1/properties?ownerId={ownerId}` or fetch one with
+`GET /api/v1/properties/{propertyId}`. These reads have no feature flag and
+must not be exposed publicly until authorization is implemented.
+For live E2E on a disposable test API, run `PropertyRegistrationE2ETest` with
+`-Dekospay.e2e=true -Dekospay.property-reads.e2e=true` and an existing test owner.
 
 ## 3. Add a room
 
